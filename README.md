@@ -2,6 +2,8 @@
 
 Çocuk ve ergen psikiyatrisi ağırlıklı bilgi yarışı. [miracbarisusta.com/kendini-test-et](https://miracbarisusta.com/kendini-test-et/) adresinde yayımlanır.
 
+![Önizleme](og-image.png)
+
 - 1500 soruluk havuz dokuz alana ayrılır. Her test 20 sorudur ve her alandan belirli sayıda soru çekilir; daha önce görülen sorular, havuz tükenene dek yeniden gelmez. Seçeneklerin sırası her gösterimde karışır.
 - Her doğru yanıt 100 taban puan ve en çok 100 hız primi kazandırır. Hız primi ilk 3 saniyede tamdır, 30. saniyede sıfırlanır.
 - Yanıttan sonra doğru seçenek, kısa açıklama ve kaynak gösterilir.
