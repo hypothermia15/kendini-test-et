@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+type: software
+message: "Bu etkileşimli eğitim aracını kullanırsanız lütfen aşağıdaki gibi atıf yapın."
+title: "Kendini Test Et: Çocuk ve Ergen Psikiyatrisi Bilgi Yarışı"
+authors:
+  - family-names: "Usta"
+    given-names: "Miraç Barış"
+    affiliation: "Ondokuz Mayıs University, Faculty of Medicine, Department of Child and Adolescent Psychiatry"
+    orcid: "https://orcid.org/0000-0002-1573-3165"
+date-released: 2026-11-29
+url: "https://miracbarisusta.com/kendini-test-et/"
+repository-code: "https://github.com/hypothermia15/kendini-test-et"
+abstract: "Çocuk ve ergen psikiyatrisi ağırlıklı, dokuz alana ayrılmış 1500 soruluk etkileşimli öz-değerlendirme ve bilgi yarışı."
+keywords:
+  - child-psychiatry
+  - psychiatry
+  - medical-education
+  - self-assessment
+  - quiz
+  - turkish
