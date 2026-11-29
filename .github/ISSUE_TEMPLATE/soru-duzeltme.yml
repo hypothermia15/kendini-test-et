@@ -1,0 +1,26 @@
+name: Soru veya Kaynak Düzeltme Bildirimi
+description: Bilgi yarışındaki bir sorunun içeriği, doğru yanıtı veya kaynak künyesiyle ilgili düzeltme önerin
+title: "[Soru Düzeltme] "
+labels: ["klinik-duzeltme"]
+body:
+  - type: input
+    id: soru_id
+    attributes:
+      label: Soru metni veya kimliği (varsa q000–q1499)
+      placeholder: "Örn. q412 veya sorunun ilk cümlesi"
+    validations:
+      required: true
+  - type: textarea
+    id: sorun
+    attributes:
+      label: Mevcut metindeki sorun / belirsizlik
+      placeholder: "Hangi seçenek, açıklama veya ifade güncel literatürle çelişiyor?"
+    validations:
+      required: true
+  - type: textarea
+    id: kaynak
+    attributes:
+      label: Önerilen düzeltme ve bilimsel kaynak (DOI / PMID / ders kitabı bölümü)
+      placeholder: "Örn. DSM-5-TR, Rutter 7. baskı, Lewis 6. baskı veya makale DOI"
+    validations:
+      required: true

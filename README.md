@@ -13,7 +13,7 @@
 | --- | --- |
 | `index.html` | Üretilen sayfa; soru havuzu sayfanın içindedir. Elle düzenlenmez. |
 | `test.js`, `test.css` | Test motoru ve biçim. |
-| `tools/sorular_a.py` … `sorular_l.py` | Soru havuzu. Doğru yanıt her soruda ilk seçenektir. |
+| `tools/sorular_a.py` … `sorular_p.py` | Soru havuzu. Doğru yanıt her soruda ilk seçenektir. |
 | `tools/secenek_duzelt.py` | Seçenek uzunluklarını dengeleyen düzeltmeler (doğru yanıt uzunluğuyla belli olmasın). |
 | `tools/kaynaklar.json` | Soruların kaynakları. |
 | `tools/kaynak_ek.py`, `tools/kaynak_cikar.py` | Kaynak listesini üreten yardımcılar. |
@@ -41,3 +41,9 @@ Sorular DSM-5-TR'ye, Rutter's Child and Adolescent Psychiatry and Psychology'ye 
 ## Soru kimlikleri
 
 Kimlikler `q000`–`q999` aralığını doldurduktan sonra dört haneyle sürer (`q1000`…). Lewis soruları taranmış kitabın OCR metninden çıkarılmıştır.
+
+---
+
+## About (English)
+
+**Kendini Test Et** is a browser-based Turkish self-assessment quiz weighted towards child and adolescent psychiatry (1,500 verified questions across 9 clinical domains drawn from DSM-5-TR, Rutter, Lewis, IACAPAP, Gabbard, and Maudsley). Each session draws 20 non-repeating questions with accuracy + speed scoring, immediate explanations, and PubMed/DOI references. Created by Assoc. Prof. Miraç Barış Usta (Ondokuz Mayıs University). Live site: [miracbarisusta.com/kendini-test-et](https://miracbarisusta.com/kendini-test-et/).

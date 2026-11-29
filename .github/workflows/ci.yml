@@ -1,0 +1,28 @@
+name: Soru Havuzu ve Sayfa Doğrulama
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dogrula:
+    name: Soru havuzu bütünlüğü ve sözdizimi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: test.js sözdizimini denetle
+        run: node --check test.js
+      - name: index.html üreticisini ve tüm soru doğrulamalarını çalıştır
+        run: python3 tools/olustur.py
+      - name: Üretilen index.html dosyasının güncel olduğunu denetle
+        run: |
+          if ! git diff --quiet index.html; then
+            echo "::error::index.html güncel değil. Lütfen 'python3 tools/olustur.py' çalıştırıp commit edin."
+            git diff --stat index.html
+            exit 1
+          fi
