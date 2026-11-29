@@ -18,7 +18,7 @@
 | `tools/kaynaklar.json` | Soruların kaynakları. |
 | `tools/kaynak_ek.py`, `tools/kaynak_cikar.py` | Kaynak listesini üreten yardımcılar. |
 | `tools/olustur.py` | `index.html` üreticisi. |
-| `olcek-puanlama/` | Bilgi yarışından bağımsız: 51 ölçeğin puanlama Excel'i ve tarayıcı hesaplayıcısı. Güncel sürüm ayrı depoda: [hypothermia15/olcek-puanlama](https://github.com/hypothermia15/olcek-puanlama). |
+| `olcek-puanlama/` | Yalnızca yönlendirme sayfası. Ölçek Puanlama aracı ayrı depoya taşındı: [hypothermia15/olcek-puanlama](https://github.com/hypothermia15/olcek-puanlama). |
 
 ## Soru eklemek
 
