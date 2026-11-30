@@ -34,6 +34,12 @@ Site her derlemede bu deponun son sürümünü alır.
 
 Skorları sitenin `/api/skor` adresindeki sunucu işlevi tutar (kaynağı site deposunda: `netlify/functions/skor/`). İşlev puanı gönderilen yanıtlardan yeniden hesaplar, rumuzu denetler ve aynı rumuzun yalnızca en iyi sonucunu saklar. Puan kuralları `test.js` ile işlevde aynı olmalıdır.
 
+### Ünvanlar
+
+![Ünvanlar: 1. Rutter, 2. Lewis, 3. Maudsley](gorseller/unvanlar.svg)
+
+Tablonun ilk üç sırası, ders kitaplarının adını ünvan olarak alır ve piksel kitap rozetiyle gösterilir: 1. Rutter, 2. Lewis, 3. Maudsley. Ünvanlar "Bu ay" ve "Tüm zamanlar" tablolarında ayrı ayrı verilir. Skor gönderildiğinde ilk üçe giren kişi ünvanını kaydetme mesajında da görür. Rozetler `test.js` içinde 16×16 piksel haritasından çizilir; README görseli aynı haritadan `python3 tools/unvan_gorsel.py` ile üretilir.
+
 Sorular ve yanıtlar tarayıcıya gönderildiği için tablo hileye karşı tam korunamaz; eğlence amaçlıdır, sınav yerine geçmez.
 
 ## Kaynaklar ve lisans

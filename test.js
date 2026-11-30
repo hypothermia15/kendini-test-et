@@ -249,6 +249,65 @@
     $("sonuc-b").focus({ preventScroll: true });
   }
 
+  /* ── Ünvanlar: ilk üç sıraya piksel kitap rozeti ── */
+  var UNVAN = ["Rutter", "Lewis", "Maudsley"];
+  var KITAP = [
+    "................",
+    "..oooooooooooo..",
+    "..osHHHHHHHHHo..",
+    "..osccccccccco..",
+    "..osgggggggggo..",
+    "..osccccccccco..",
+    "..osccc...ccco..",
+    "..osccc...ccco..",
+    "..osccc...ccco..",
+    "..osccc...ccco..",
+    "..osccc...ccco..",
+    "..osgggggggggo..",
+    "..osccccccccco..",
+    "..oppppppppppo..",
+    "..oooooooorroo..",
+    "..........r.r..."
+  ];
+  var RAKAM = [
+    [".x.", "xx.", ".x.", ".x.", "xxx"],
+    ["xx.", "..x", ".x.", "x..", "xxx"],
+    ["xx.", "..x", ".x.", "..x", "xx."]
+  ];
+  var RENK = [
+    { c: "#b3261e", s: "#7a1712", H: "#d9584c", g: "#f2c230" },
+    { c: "#27466f", s: "#172b46", H: "#4a6d9a", g: "#c9d1da" },
+    { c: "#2f6b45", s: "#1c4229", H: "#4f9168", g: "#c98a4b" }
+  ];
+  function rozet(sira, boy) {
+    var NS = "http://www.w3.org/2000/svg", r = RENK[sira], svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("width", boy); svg.setAttribute("height", boy);
+    svg.setAttribute("class", "rozet");
+    svg.setAttribute("shape-rendering", "crispEdges");
+    svg.setAttribute("aria-hidden", "true");
+    var renk = { o: "#2b1a10", p: "#f3ead2", c: r.c, s: r.s, H: r.H, g: r.g, r: r.g };
+    function nokta(x, y, f) {
+      var k = document.createElementNS(NS, "rect");
+      k.setAttribute("x", x); k.setAttribute("y", y); k.setAttribute("width", 1); k.setAttribute("height", 1);
+      k.setAttribute("fill", f); svg.appendChild(k);
+    }
+    KITAP.forEach(function (satir, y) {
+      for (var x = 0; x < satir.length; x++) {
+        var h = satir.charAt(x);
+        if (h === ".") { if (y >= 6 && y <= 10 && x >= 7 && x <= 9) nokta(x, y, RAKAM[sira][y - 6].charAt(x - 7) === "x" ? r.g : r.c); }
+        else nokta(x, y, renk[h]);
+      }
+    });
+    return svg;
+  }
+  function unvanEtiketi(sira) {
+    var s = el("span", "unvan u" + (sira + 1));
+    s.appendChild(rozet(sira, 16));
+    s.appendChild(document.createTextNode(UNVAN[sira]));
+    return s;
+  }
+
   /* ── Skor tablosu ── */
   var tablolar = null, secili = "ay", benim = "";
   function tabloCiz() {
@@ -265,8 +324,15 @@
     var govde = el("tbody");
     liste.forEach(function (s, k) {
       var r = el("tr", benim && s.ad.toLocaleLowerCase("tr") === benim.toLocaleLowerCase("tr") ? "ben" : null);
-      r.appendChild(el("td", "no", k + 1));
-      r.appendChild(el("td", "ad", s.ad));
+      var no = el("td", "no", k < 3 ? null : k + 1), ad = el("td", "ad", s.ad);
+      if (k < 3) {
+        no.appendChild(rozet(k, 32));
+        no.appendChild(el("span", "gizli", (k + 1) + "."));
+        ad.appendChild(document.createTextNode(" "));
+        ad.appendChild(unvanEtiketi(k));
+      }
+      r.appendChild(no);
+      r.appendChild(ad);
       r.appendChild(el("td", "sag puan", sayi(s.puan)));
       r.appendChild(el("td", "sag", s.dogru + "/" + SORU_SAYISI));
       r.appendChild(el("td", "sag", sureYaz(s.sure)));
@@ -274,6 +340,7 @@
     });
     t.appendChild(govde);
     kutu.appendChild(t);
+    kutu.appendChild(el("p", "unvan-not", "İlk üç sıra ders kitaplarının adını ünvan olarak alır: 1. Rutter, 2. Lewis, 3. Maudsley."));
   }
   function tabloAl() {
     return fetch(API, { headers: { Accept: "application/json" } })
@@ -324,6 +391,14 @@
       d.textContent = "Kaydedildi. Bu ay " + (s.j.sira && s.j.sira.ay ? s.j.sira.ay + ". sıradasınız" : "ilk 100'ün dışındasınız") +
         (s.j.sira && s.j.sira.tum ? "; tüm zamanlarda " + s.j.sira.tum + ". sıra." : ".") +
         (s.j.eski ? " Aynı rumuzla daha yüksek bir puanınız olduğu için tabloda o puan duruyor." : "");
+      var en = Math.min(s.j.sira && s.j.sira.ay || 99, s.j.sira && s.j.sira.tum || 99);
+      if (en <= 3) {
+        var m = el("span", "unvan-mesaj");
+        m.appendChild(rozet(en - 1, 32));
+        var kapsam = s.j.sira.tum === en ? (s.j.sira.ay === en ? "bu ay ve tüm zamanlarda" : "tüm zamanlarda") : "bu ay";
+        m.appendChild(el("span", null, "Ünvanınız: " + UNVAN[en - 1] + " (" + kapsam + " " + en + ". sıra)"));
+        d.appendChild(m);
+      }
       tabloCiz();
     }).catch(function () {
       d.className = "gonder-durum kotu";
