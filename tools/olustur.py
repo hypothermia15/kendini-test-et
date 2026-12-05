@@ -97,14 +97,22 @@ sayfa = f"""<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Lora:ital,wght@0,600;0,700;1,500&amp;display=swap">
-<link rel="stylesheet" href="test.css?v=2">
-<script src="test.js?v=2" defer></script>
+<link rel="stylesheet" href="test.css?v=3">
+<script src="test.js?v=3" defer></script>
 </head>
 <body>
 <a class="atla" href="#icerik">İçeriğe geç</a>
 <header class="ust">
   <a class="geri" href="https://miracbarisusta.com/rehberler/"><span aria-hidden="true">←</span> Rehberler</a>
   <a class="marka" href="./">{AD}</a>
+  <div class="ust-arac">
+    <div class="tema-grup" role="group" aria-label="Okuma teması">
+      <button type="button" data-tema="light" aria-pressed="true" title="Açık tema"><span aria-hidden="true">☀</span><span class="t-ad"> Açık</span></button>
+      <button type="button" data-tema="sepia" aria-pressed="false" title="Sepya tema"><span aria-hidden="true">◐</span><span class="t-ad"> Sepya</span></button>
+      <button type="button" data-tema="dark" aria-pressed="false" title="Koyu tema"><span aria-hidden="true">☾</span><span class="t-ad"> Koyu</span></button>
+    </div>
+    <button type="button" class="yazi-btn" id="yazi-boyut" title="Yazı boyutu" aria-label="Yazı boyutu">Aa</button>
+  </div>
 </header>
 <main id="icerik">
 
@@ -113,6 +121,10 @@ sayfa = f"""<!doctype html>
   <h1>20 soru. Hem doğru, hem hızlı.</h1>
   <p class="spot">{N} soruluk havuzdan her seferinde farklı 20 soru gelir. Her yanıttan sonra doğru seçeneği,
   kısa açıklamayı ve kaynağı görürsünüz.</p>
+  <figure class="kapak-levha">
+    <img src="gorseller/kapak-levha.jpg" alt="9 klinik alan yetkinlik radarı, 30 saniyelik kronometre ve temel başvuru kitapları görsel levhası" width="1200" height="675" loading="eager">
+    <figcaption>9 klinik alan yetkinlik radarı · 30 sn kronometre · Rutter, Lewis ve Maudsley rozetleri</figcaption>
+  </figure>
   <ul class="kural">
     <li><b>100</b><span>her doğru yanıt için taban puan</span></li>
     <li><b>+100</b><span>hız primi: ilk 3 saniyede tam, sonra saniye saniye azalır</span></li>
@@ -135,8 +147,9 @@ sayfa = f"""<!doctype html>
     <p class="soluk kucuk">Sıralama puana, eşitlikte toplam süreye göre yapılır. Aynı rumuzun en iyi sonucu görünür.</p>
   </section>
 
-  <details class="havuz">
+  <details class="havuz" open>
     <summary>Soru havuzu: {N} soru, {len(kats)} alan</summary>
+    <div id="havuz-grafik" class="havuz-grafik"></div>
     <ul class="kat-liste">{kat_li}</ul>
     <p class="kucuk">Her testte alanlardan belirli sayıda soru çekilir; daha önce gördüğünüz sorular, havuz tükenene dek yeniden gelmez.</p>
   </details>
@@ -165,6 +178,7 @@ sayfa = f"""<!doctype html>
   <p class="ust-yazi">Test bitti</p>
   <h1 id="sonuc-b" tabindex="-1"></h1>
   <ul class="ozet" id="ozet"></ul>
+  <section class="radar-kutu" id="alan-radar" aria-label="9 klinik alan yetkinlik profili" hidden></section>
   <form id="gonder" class="gonder" autocomplete="off">
     <label for="rumuz">Skor tablosu için rumuz</label>
     <div class="gonder-satir">
@@ -175,8 +189,15 @@ sayfa = f"""<!doctype html>
     <p id="gonder-durum" class="gonder-durum" role="status"></p>
   </form>
   <p class="eylem"><button type="button" class="ana ikincil" id="yeniden">Yeni test</button>
-  <button type="button" class="duz" id="eve">Skor tablosuna dön</button></p>
-  <h2>Sorular ve açıklamalar</h2>
+  <button type="button" class="duz" id="eve">Skor tablosuna dön</button>
+  <button type="button" class="duz" id="yazdir">Sonucu yazdır / PDF</button></p>
+  <div class="dokum-ust">
+    <h2>Sorular ve açıklamalar</h2>
+    <div class="sekme" role="group" aria-label="Soru dökümü filtresi" id="dokum-filtre">
+      <button type="button" data-dokum="hepsi" aria-pressed="true">Tümü</button>
+      <button type="button" data-dokum="yanlis" aria-pressed="false">Yanlış &amp; boş</button>
+    </div>
+  </div>
   <ol id="dokum" class="dokum"></ol>
 </section>
 

@@ -13,6 +13,90 @@
   if (!Array.isArray(durum.gorulen)) durum.gorulen = [];
   if (typeof durum.rekor !== "number") durum.rekor = 0;
   if (typeof durum.rumuz !== "string") durum.rumuz = "";
+  if (!durum.alan || typeof durum.alan !== "object") durum.alan = {};
+
+  /* ── Tema (Açık / Sepya / Koyu) ve Yazı Boyutu (Aa) ── */
+  var TEMA_RENK = { light: "#fbf7f0", sepia: "#f3ead8", dark: "#11161d" };
+  var YAZI_OLCEK = [1, 1.1, 1.2];
+  function temaUygula(t) {
+    var sec = t === "dark" || t === "sepia" ? t : "light";
+    durum.tema = sec;
+    document.documentElement.setAttribute("data-tema", sec);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", TEMA_RENK[sec]);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tema]"), function (b) {
+      b.setAttribute("aria-pressed", b.dataset.tema === sec ? "true" : "false");
+    });
+    yaz();
+  }
+  function yaziUygula(olcek) {
+    var v = YAZI_OLCEK.indexOf(Number(olcek)) >= 0 ? Number(olcek) : 1;
+    durum.yazi = v;
+    document.documentElement.style.setProperty("--yazi-olcek", String(v));
+    var btn = $("yazi-boyut");
+    if (btn) {
+      btn.classList.toggle("buyuk", v > 1);
+      btn.title = "Yazı boyutu: %" + Math.round(v * 100);
+    }
+    yaz();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tema]"), function (b) {
+    b.addEventListener("click", function () { temaUygula(b.dataset.tema); });
+  });
+  if ($("yazi-boyut")) {
+    $("yazi-boyut").addEventListener("click", function () {
+      var idx = YAZI_OLCEK.indexOf(Number(durum.yazi) || 1);
+      yaziUygula(YAZI_OLCEK[(idx + 1) % YAZI_OLCEK.length]);
+    });
+  }
+  temaUygula(durum.tema || "light");
+  yaziUygula(durum.yazi || 1);
+
+  /* ── Soru havuzu 9 alan dağılımı ve kişisel kapsam grafiği ── */
+  function havuzGrafikCiz() {
+    var kutu = $("havuz-grafik");
+    if (!kutu) return;
+    kutu.textContent = "";
+    var gorSet = {};
+    durum.gorulen.forEach(function (id) { gorSet[id] = 1; });
+    var topSay = VERI.kat.map(function () { return 0; });
+    var gorSay = VERI.kat.map(function () { return 0; });
+    VERI.soru.forEach(function (q) {
+      topSay[q.k]++;
+      if (gorSet[q.i]) gorSay[q.k]++;
+    });
+    var maks = Math.max.apply(null, topSay) || 1;
+    var topGor = durum.gorulen.length;
+    var yuzde = VERI.soru.length ? Math.round((topGor / VERI.soru.length) * 100) : 0;
+
+    var ozet = el("div", "havuz-ozet");
+    var s1 = el("span");
+    s1.appendChild(document.createTextNode("Bu cihazda çözülen benzersiz soru: "));
+    s1.appendChild(el("strong", null, sayi(topGor) + " / " + sayi(VERI.soru.length) + " (%" + yuzde + ")"));
+    var s2 = el("span", null, "Her testte 9 alandan toplam 20 soru çekilir");
+    ozet.appendChild(s1);
+    ozet.appendChild(s2);
+    kutu.appendChild(ozet);
+
+    var grid = el("div", "havuz-cubuklar");
+    VERI.kat.forEach(function (ad, k) {
+      var satir = el("div", "hc-satir");
+      var ust = el("div", "hc-ust");
+      ust.appendChild(el("span", null, ad));
+      ust.appendChild(el("b", null, (gorSay[k] > 0 ? gorSay[k] + "/" : "") + topSay[k] + " soru"));
+      var iz = el("div", "hc-iz");
+      var barTop = el("div", "hc-toplam");
+      barTop.style.width = Math.round((topSay[k] / maks) * 100) + "%";
+      var barGor = el("div", "hc-gorulen");
+      barGor.style.width = Math.round((gorSay[k] / maks) * 100) + "%";
+      iz.appendChild(barTop);
+      iz.appendChild(barGor);
+      satir.appendChild(ust);
+      satir.appendChild(iz);
+      grid.appendChild(satir);
+    });
+    kutu.appendChild(grid);
+  }
 
   /* ── Rastgelelik ── */
   function rastgele(n) {
@@ -205,6 +289,190 @@
     if (no < SORU_SAYISI) soruGoster(); else bitir();
   }
 
+  /* ── 9 Alan Yetkinlik Radarı & Döküm Filtresi ── */
+  function kisaltAlan(ad) {
+    if (ad.length <= 16) return ad;
+    return ad.replace(" ve ", " & ").slice(0, 15).trim() + "…";
+  }
+
+  function radarCiz() {
+    var kutu = $("alan-radar");
+    if (!kutu || !test) return;
+    var buD = VERI.kat.map(function () { return 0; });
+    var buT = VERI.kat.map(function () { return 0; });
+    test.forEach(function (m, idx) {
+      var k = m.q.k;
+      buT[k]++;
+      if (yanitlar[idx] && yanitlar[idx].s === 0) buD[k]++;
+    });
+    // Kümülatif kişisel alan geçmişini güncelle
+    VERI.kat.forEach(function (_, k) {
+      if (!durum.alan[k]) durum.alan[k] = { d: 0, t: 0 };
+      durum.alan[k].d += buD[k];
+      durum.alan[k].t += buT[k];
+    });
+    durum.testSayisi = (durum.testSayisi || 0) + 1;
+    yaz();
+
+    var buOran = VERI.kat.map(function (_, k) { return buT[k] ? buD[k] / buT[k] : 0; });
+    var kumOran = VERI.kat.map(function (_, k) {
+      var a = durum.alan[k];
+      return a && a.t ? a.d / a.t : 0;
+    });
+    var coklu = (durum.testSayisi || 0) >= 2;
+
+    var W = 420, H = 330, cx = 210, cy = 168, R = 104, N = VERI.kat.length;
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("class", "radar-svg");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "9 klinik alan yetkinlik radar grafiği");
+
+    function sEl(tag, attrs, txt) {
+      var n = document.createElementNS(NS, tag);
+      Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      if (txt != null) n.textContent = txt;
+      return n;
+    }
+
+    [0.25, 0.5, 0.75, 1].forEach(function (f) {
+      var pts = [];
+      for (var i = 0; i < N; i++) {
+        var ang = (-90 + i * (360 / N)) * Math.PI / 180;
+        pts.push((cx + Math.cos(ang) * R * f).toFixed(1) + "," + (cy + Math.sin(ang) * R * f).toFixed(1));
+      }
+      svg.appendChild(sEl("polygon", {
+        points: pts.join(" "), fill: "none", stroke: "var(--cizgi-2)",
+        "stroke-width": f === 1 ? "1.3" : "0.85", "stroke-opacity": f === 1 ? "0.9" : "0.6"
+      }));
+    });
+
+    for (var i = 0; i < N; i++) {
+      var a = (-90 + i * (360 / N)) * Math.PI / 180;
+      svg.appendChild(sEl("line", {
+        x1: cx, y1: cy, x2: (cx + Math.cos(a) * R).toFixed(1), y2: (cy + Math.sin(a) * R).toFixed(1),
+        stroke: "var(--cizgi-2)", "stroke-width": "0.9", "stroke-opacity": "0.65"
+      }));
+      var lx = cx + Math.cos(a) * (R + 22);
+      var ly = cy + Math.sin(a) * (R + 18) + 4;
+      var anchor = Math.cos(a) > 0.25 ? "start" : (Math.cos(a) < -0.25 ? "end" : "middle");
+      svg.appendChild(sEl("text", {
+        x: lx.toFixed(1), y: ly.toFixed(1), "text-anchor": anchor,
+        fill: "var(--soluk)", "font-size": "10.5", "font-weight": "600"
+      }, kisaltAlan(VERI.kat[i])));
+    }
+
+    if (coklu) {
+      var kPts = kumOran.map(function (v, idx) {
+        var ang = (-90 + idx * (360 / N)) * Math.PI / 180;
+        return (cx + Math.cos(ang) * R * Math.max(0.08, v)).toFixed(1) + "," + (cy + Math.sin(ang) * R * Math.max(0.08, v)).toFixed(1);
+      });
+      svg.appendChild(sEl("polygon", {
+        points: kPts.join(" "), fill: "var(--turuncu)", "fill-opacity": "0.10",
+        stroke: "var(--turuncu)", "stroke-width": "1.6", "stroke-dasharray": "4 3"
+      }));
+    }
+
+    var bPts = buOran.map(function (v, idx) {
+      var ang = (-90 + idx * (360 / N)) * Math.PI / 180;
+      return (cx + Math.cos(ang) * R * Math.max(0.08, v)).toFixed(1) + "," + (cy + Math.sin(ang) * R * Math.max(0.08, v)).toFixed(1);
+    });
+    svg.appendChild(sEl("polygon", {
+      points: bPts.join(" "), fill: "var(--teal)", "fill-opacity": "0.22",
+      stroke: "var(--teal)", "stroke-width": "2.4", "stroke-linejoin": "round"
+    }));
+
+    buOran.forEach(function (v, idx) {
+      var ang = (-90 + idx * (360 / N)) * Math.PI / 180;
+      var px = cx + Math.cos(ang) * R * Math.max(0.08, v);
+      var py = cy + Math.sin(ang) * R * Math.max(0.08, v);
+      svg.appendChild(sEl("circle", {
+        cx: px.toFixed(1), cy: py.toFixed(1), r: "4.2",
+        fill: "var(--kart)", stroke: "var(--teal)", "stroke-width": "2.2"
+      }));
+    });
+
+    kutu.textContent = "";
+    var ust = el("div", "radar-ust");
+    ust.appendChild(el("h2", null, "9 Klinik Alan Yetkinlik Radarı"));
+    var lej = el("div", "radar-lejant");
+    var l1 = el("span");
+    var i1 = el("i"); i1.style.background = "var(--teal)";
+    l1.appendChild(i1); l1.appendChild(document.createTextNode("Bu test"));
+    lej.appendChild(l1);
+    if (coklu) {
+      var l2 = el("span");
+      var i2 = el("i"); i2.style.background = "var(--turuncu)";
+      l2.appendChild(i2); l2.appendChild(document.createTextNode("Genel ortalamam (" + durum.testSayisi + " test)"));
+      lej.appendChild(l2);
+    }
+    ust.appendChild(lej);
+    kutu.appendChild(ust);
+
+    var grid = el("div", "radar-grid");
+    grid.appendChild(svg);
+
+    var ul = el("ul", "radar-liste");
+    var enIyi = -1, enIyiVal = -1, enZayif = -1, enZayifVal = 2;
+    VERI.kat.forEach(function (ad, k) {
+      var pct = Math.round(buOran[k] * 100);
+      if (buT[k] > 0) {
+        if (buOran[k] > enIyiVal) { enIyiVal = buOran[k]; enIyi = k; }
+        if (buOran[k] < enZayifVal) { enZayifVal = buOran[k]; enZayif = k; }
+      }
+      var li = el("li");
+      li.appendChild(el("span", null, ad));
+      li.appendChild(el("strong", null, buD[k] + "/" + buT[k] + " (%" + pct + ")"));
+      var bar = el("span", "r-bar");
+      var dol = el("i");
+      dol.style.width = pct + "%";
+      dol.style.background = pct >= 70 ? "var(--yesil)" : (pct >= 40 ? "var(--turuncu)" : "var(--kirmizi)");
+      bar.appendChild(dol);
+      li.appendChild(bar);
+      ul.appendChild(li);
+    });
+    grid.appendChild(ul);
+    kutu.appendChild(grid);
+
+    if (enIyi >= 0 && enZayif >= 0) {
+      var not = el("div", "radar-not");
+      var sIyi = el("span");
+      sIyi.appendChild(el("strong", null, "En güçlü alan: "));
+      sIyi.appendChild(document.createTextNode(VERI.kat[enIyi] + " (%" + Math.round(enIyiVal * 100) + ")"));
+      not.appendChild(sIyi);
+      if (enZayifVal < 1) {
+        var sZay = el("span");
+        sZay.appendChild(el("strong", null, "Tekrar önceliği: "));
+        sZay.appendChild(document.createTextNode(VERI.kat[enZayif] + " (%" + Math.round(enZayifVal * 100) + ")"));
+        not.appendChild(sZay);
+      }
+      kutu.appendChild(not);
+    }
+    kutu.hidden = false;
+  }
+
+  var dokumMod = "hepsi";
+  function dokumFiltreUygula(mod) {
+    dokumMod = mod === "yanlis" ? "yanlis" : "hepsi";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-dokum]"), function (b) {
+      b.setAttribute("aria-pressed", b.dataset.dokum === dokumMod ? "true" : "false");
+    });
+    var dokum = $("dokum");
+    if (!dokum) return;
+    var bos = dokum.querySelector(".dokum-bos");
+    if (bos) bos.remove();
+    var gorunen = 0;
+    Array.prototype.forEach.call(dokum.children, function (li) {
+      var gizle = dokumMod === "yanlis" && li.classList.contains("iyi");
+      li.hidden = gizle;
+      if (!gizle) gorunen++;
+    });
+    if (dokumMod === "yanlis" && gorunen === 0) {
+      dokum.appendChild(el("li", "dokum-bos", "Tebrikler! Bu testte yanlış veya boş bırakılan soru yok."));
+    }
+  }
+
   /* ── Sonuç ── */
   function bitir() {
     var dogru = yanitlar.filter(function (y) { return y.s === 0; }).length;
@@ -226,6 +494,7 @@
       li.appendChild(el("span", null, c[1]));
       ozet.appendChild(li);
     });
+    radarCiz();
     var dokum = $("dokum");
     dokum.textContent = "";
     test.forEach(function (m, k) {
@@ -240,6 +509,9 @@
       li.appendChild(k2);
       dokum.appendChild(li);
     });
+    var yanlisBtn = document.querySelector('[data-dokum="yanlis"]');
+    if (yanlisBtn) yanlisBtn.textContent = "Yanlış & boş (" + (yanlis + zamanAsimi) + ")";
+    dokumFiltreUygula("hepsi");
     $("rumuz").value = durum.rumuz || "";
     $("gonder-durum").textContent = "";
     $("gonder-durum").className = "gonder-durum";
@@ -411,7 +683,13 @@
   $("basla").addEventListener("click", basla);
   $("yeniden").addEventListener("click", basla);
   $("sonraki").addEventListener("click", sonraki);
-  $("eve").addEventListener("click", function () { test = null; rekorYaz(); goster("giris"); tabloAl(); });
+  $("eve").addEventListener("click", function () { test = null; rekorYaz(); havuzGrafikCiz(); goster("giris"); tabloAl(); });
+  if ($("yazdir")) {
+    $("yazdir").addEventListener("click", function () { window.print(); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-dokum]"), function (b) {
+    b.addEventListener("click", function () { dokumFiltreUygula(b.dataset.dokum); });
+  });
   document.addEventListener("keydown", function (e) {
     if ($("oyun").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
     var k = e.key.toLowerCase();
@@ -432,5 +710,6 @@
     if (durum.rekor > 0) { r.hidden = false; r.textContent = "Bu cihazdaki en iyi puanınız: " + sayi(durum.rekor); }
   }
   rekorYaz();
+  havuzGrafikCiz();
   tabloAl();
 })();
